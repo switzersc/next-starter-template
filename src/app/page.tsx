@@ -1,6 +1,21 @@
 import Image from "next/image";
+import { client } from "@/sanity/lib/client";
+import { getAllPostsQuery } from "@/sanity/lib/queries";
+import { PortableTextBlock, PortableText } from "next-sanity";
 
-export default function Home() {
+type PostType = {
+  author: string;
+  body: PortableTextBlock[];
+  mainImage: { alt: string; url: string };
+  slug: string;
+  title: string;
+};
+
+export default async function Home() {
+	const posts: PostType[] | null = await client.fetch(getAllPostsQuery);
+  	if (!posts) return <div>Error while fetching posts</div>;
+
+
 	return (
 		<div className="grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 font-[family-name:var(--font-geist-sans)]">
 			<main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
@@ -31,6 +46,18 @@ export default function Home() {
 						Read our docs
 					</a>
 				</div>
+
+				<section>
+					<h1>Posts</h1>
+				    {posts.map(({ title, slug, mainImage: { alt, url }, author, body }) => (
+				      	<article key={slug}>
+				            <h2>{title}</h2>
+				            <span>made by: {author}</span>
+				            <Image src={url} alt={alt} width={720} height={540} />
+				            <PortableText value={body} />
+				      	</article>
+				    ))}
+			    </section>
 			</main>
 			<footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
 				<a
